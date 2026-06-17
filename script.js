@@ -213,24 +213,22 @@ function formatDateTimeDisplay(dateVal, timeVal) {
 // ============================================================
 // ENVIO PARA O GOOGLE FORMS
 // ============================================================
-// Usamos um <form> de verdade enviado para um <iframe> oculto,
-// em vez de fetch(). O Google Forms bloqueia (400) envios via
-// fetch/XHR que não carregam o formulário antes pela interface,
-// mas aceita normalmente um submit de formulário HTML real —
-// que é exatamente o que a interface do próprio Forms faz.
+// O Google Forms define uma política de segurança (CSP
+// frame-ancestors: 'none') que impede que a página de resposta
+// seja carregada dentro de um <iframe> de outro site — por isso
+// a abordagem anterior (iframe oculto) não funcionava de fato.
+//
+// A solução robusta é enviar o formulário em uma aba/janela
+// própria (sem frame), e fechá-la automaticamente em seguida.
 function submitToGoogleForm() {
   sendingOverlay.setAttribute("data-open", "true");
 
   const formActionUrl = `https://docs.google.com/forms/d/e/${GOOGLE_FORM_CONFIG.FORM_ID}/formResponse`;
 
-  // Cria um iframe oculto que vai receber a resposta do POST,
-  // sem navegar a página atual para fora do site.
-  const iframe = document.createElement("iframe");
-  iframe.name = "hidden-form-target";
-  iframe.style.display = "none";
-  document.body.appendChild(iframe);
+  // Abre uma janela própria (não um iframe) para receber o POST.
+  // Isso não está sujeito à política frame-ancestors do Google.
+  const popup = window.open("", "hidden-form-target", "width=100,height=100,left=-1000,top=-1000");
 
-  // Cria o formulário real que será enviado.
   const form = document.createElement("form");
   form.action = formActionUrl;
   form.method = "POST";
@@ -252,14 +250,13 @@ function submitToGoogleForm() {
   document.body.appendChild(form);
   form.submit();
 
-  // Não há como saber com certeza se o Forms aceitou (o iframe
-  // bloqueia leitura cross-origin), então seguimos o fluxo após
-  // um tempo curto, dando margem para o envio ser processado.
   setTimeout(() => {
+    if (popup && !popup.closed) {
+      popup.close();
+    }
     sendingOverlay.removeAttribute("data-open");
     showFinalScreen();
     form.remove();
-    iframe.remove();
   }, 1200);
 }
 
