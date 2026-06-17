@@ -213,34 +213,54 @@ function formatDateTimeDisplay(dateVal, timeVal) {
 // ============================================================
 // ENVIO PARA O GOOGLE FORMS
 // ============================================================
+// Usamos um <form> de verdade enviado para um <iframe> oculto,
+// em vez de fetch(). O Google Forms bloqueia (400) envios via
+// fetch/XHR que não carregam o formulário antes pela interface,
+// mas aceita normalmente um submit de formulário HTML real —
+// que é exatamente o que a interface do próprio Forms faz.
 function submitToGoogleForm() {
   sendingOverlay.setAttribute("data-open", "true");
 
   const formActionUrl = `https://docs.google.com/forms/d/e/${GOOGLE_FORM_CONFIG.FORM_ID}/formResponse`;
 
-  const formData = new FormData();
-  formData.append(GOOGLE_FORM_CONFIG.ENTRY_NAME, PERSON_NAME);
-  formData.append(GOOGLE_FORM_CONFIG.ENTRY_PLACE, chosenPlace);
-  formData.append(GOOGLE_FORM_CONFIG.ENTRY_DATE, chosenDateTime.date); // YYYY-MM-DD
-  formData.append(GOOGLE_FORM_CONFIG.ENTRY_TIME, chosenDateTime.time); // HH:MM
+  // Cria um iframe oculto que vai receber a resposta do POST,
+  // sem navegar a página atual para fora do site.
+  const iframe = document.createElement("iframe");
+  iframe.name = "hidden-form-target";
+  iframe.style.display = "none";
+  document.body.appendChild(iframe);
 
-  // Envio "no-cors": o Google Forms não retorna CORS, então não conseguimos
-  // ler a resposta, mas o envio funciona normalmente.
-  fetch(formActionUrl, {
-    method: "POST",
-    mode: "no-cors",
-    body: formData,
-  })
-    .catch(() => {
-      // mesmo em caso de "erro" de rede (esperado por causa do no-cors),
-      // seguimos o fluxo normalmente.
-    })
-    .finally(() => {
-      setTimeout(() => {
-        sendingOverlay.removeAttribute("data-open");
-        showFinalScreen();
-      }, 900);
-    });
+  // Cria o formulário real que será enviado.
+  const form = document.createElement("form");
+  form.action = formActionUrl;
+  form.method = "POST";
+  form.target = "hidden-form-target";
+
+  function addField(name, value) {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  }
+
+  addField(GOOGLE_FORM_CONFIG.ENTRY_NAME, PERSON_NAME);
+  addField(GOOGLE_FORM_CONFIG.ENTRY_PLACE, chosenPlace);
+  addField(GOOGLE_FORM_CONFIG.ENTRY_DATE, chosenDateTime.date); // YYYY-MM-DD
+  addField(GOOGLE_FORM_CONFIG.ENTRY_TIME, chosenDateTime.time); // HH:MM
+
+  document.body.appendChild(form);
+  form.submit();
+
+  // Não há como saber com certeza se o Forms aceitou (o iframe
+  // bloqueia leitura cross-origin), então seguimos o fluxo após
+  // um tempo curto, dando margem para o envio ser processado.
+  setTimeout(() => {
+    sendingOverlay.removeAttribute("data-open");
+    showFinalScreen();
+    form.remove();
+    iframe.remove();
+  }, 1200);
 }
 
 function showFinalScreen() {
