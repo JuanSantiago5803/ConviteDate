@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Alice, quer sair comigo?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Fundo animado com gatinhos e coraçõezinhos -->
+<div class="bg-scene" aria-hidden="true">
+  <div class="floaters" id="floaters"></div>
+</div>
+
+<main class="stage">
+
+  <!-- TELA 1: Pergunta principal -->
+  <section class="screen" id="screen-ask" data-active="true">
+    <div class="card card-ask">
+      <div class="cat-emoji bounce">🐱</div>
+      <h1 class="title">Alice,<br>quer sair comigo?</h1>
+      <p class="subtitle">é só uma pergunta simples... <span class="wink">😼</span></p>
+
+      <div class="btn-row" id="btnRow">
+        <button class="btn btn-yes" id="btnYes" type="button">Sim! 💖</button>
+        <button class="btn btn-no" id="btnNo" type="button">Não</button>
+      </div>
+
+      <p class="hint" id="hintText">vai, clica no "sim" 👀</p>
+    </div>
+  </section>
+
+  <!-- TELA 2: Escolha do lugar -->
+  <section class="screen" id="screen-place">
+    <div class="card card-place">
+      <div class="cat-emoji">🐾</div>
+      <h2 class="title-sm">Eba! Agora escolhe o lugar</h2>
+      <p class="subtitle-sm">pra onde vamos, Alice?</p>
+
+      <div class="options" id="placeOptions">
+        <button class="option-card" type="button" data-place="Rodízio Japonês">
+          <span class="opt-emoji">🍣</span>
+          <span class="opt-label">Rodízio Japonês</span>
+        </button>
+        <button class="option-card" type="button" data-place="Cinema">
+          <span class="opt-emoji">🎬</span>
+          <span class="opt-label">Cinema</span>
+        </button>
+        <button class="option-card" type="button" data-place="Parque">
+          <span class="opt-emoji">🌳</span>
+          <span class="opt-label">Parque</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 3: Confirmação final -->
+  <section class="screen" id="screen-done">
+    <div class="card card-done">
+      <div class="cat-emoji big-bounce">🐈‍⬛💕</div>
+      <h2 class="title-sm">Combinado!</h2>
+      <p class="subtitle-sm" id="summaryText"></p>
+      <p class="hint hint-final">já anotei aqui, mal posso esperar 🥳</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL: Data e horário -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="cat-emoji">🗓️</div>
+    <h3 class="modal-title" id="modalTitle">Quando vamos?</h3>
+    <p class="modal-sub">escolhe o dia e o horário que ficar melhor pra você</p>
+
+    <label class="field-label" for="dateInput">Data</label>
+    <input type="date" id="dateInput" class="field-input" required>
+
+    <label class="field-label" for="timeInput">Horário</label>
+    <input type="time" id="timeInput" class="field-input" required>
+
+    <p class="field-error" id="dateError"></p>
+
+    <div class="modal-actions">
+      <button class="btn btn-yes btn-modal" id="btnConfirmDate" type="button">Confirmar 💌</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tela de envio (loading) -->
+<div class="sending-overlay" id="sendingOverlay">
+  <div class="sending-box">
+    <div class="cat-emoji bounce">📨</div>
+    <p>enviando seu "sim"...</p>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
